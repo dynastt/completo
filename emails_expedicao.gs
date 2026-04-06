@@ -87,6 +87,7 @@ function logEmailEnviado(carga, filial, emails, cdOrigem) {
     console.log('Sheet obtida: ' + (sheet ? 'OK' : 'NULL'));
     var agora = Utilities.formatDate(new Date(), "America/Sao_Paulo", "dd/MM/yyyy HH:mm:ss");
     var cd = cdOrigem || 'N/A';
+    if (cd !== 'N/A' && !String(cd).toUpperCase().startsWith('CD')) { cd = 'CD' + cd; }
     sheet.appendRow([String(carga), cd, String(filial), emails.join(', '), agora, 'ENVIADO', '']);
     var last = sheet.getLastRow();
     sheet.getRange(last, 6).setBackground('#fef9c3').setFontColor('#854d0e').setFontWeight('bold');
@@ -217,7 +218,7 @@ function gerarEmailsFilial(filial) {
 // TEMPLATE — EMAIL PARA FILIAL v2.5
 // ============================================
 
-function montarEmailFilial(filialPadded, carga, freteLabel, dataFormatada, rastreio, itens, scriptUrl) {
+function montarEmailFilial(filialPadded, carga, freteLabel, dataFormatada, rastreio, itens, scriptUrl, cdOrigem) {
 
   var pixelHtml = '';
   if (scriptUrl) {
@@ -296,19 +297,20 @@ function montarEmailFilial(filialPadded, carga, freteLabel, dataFormatada, rastr
         '<td>' +
           '<img src="cid:logo_magalu" alt="Magalu" width="280" height="auto" style="display:block;margin:0 0 14px 0;border:0;filter:brightness(0) invert(1);">' +
           '<h1 style="margin:0 0 6px 0;color:#ffffff;font-size:22px;font-weight:700;">&#128230; Nova carga a caminho!</h1>' +
-          '<p style="margin:0;color:rgba(255,255,255,0.85);font-size:14px;">Uma carga do <strong>CD38</strong> foi enviada para a sua filial.</p>' +
+          '<p style="margin:0;color:rgba(255,255,255,0.85);font-size:14px;">Uma carga do <strong>' + (cdOrigem || 'CD38') + '</strong> foi enviada para a sua filial.</p>' +
         '</td>' +
       '</tr></table>' +
     '</td></tr>' +
     '<tr><td style="padding:28px 32px 20px 32px;">' +
       '<p style="margin:0 0 14px 0;font-size:16px;font-weight:700;color:#1a1a2e;">Ol\u00e1, equipe da Filial ' + filialPadded + '!</p>' +
-      '<p style="margin:0;font-size:14px;color:#475569;line-height:1.7;">Uma carga saiu do <strong style="color:#1a1a2e;">CD38</strong> com destino \u00e0 sua filial pelo m\u00e9todo <strong style="color:#1a1a2e;">' + freteLabel + '</strong>. Abaixo voc\u00ea encontra as informa\u00e7\u00f5es sobre os produtos enviados' + (rastreio ? ', o c\u00f3digo de rastreio' : '') + ' e as instru\u00e7\u00f5es de recebimento.</p>' +
+      '<p style="margin:0;font-size:14px;color:#475569;line-height:1.7;">Uma carga saiu do <strong style="color:#1a1a2e;">' + (cdOrigem || 'CD38') + '</strong> com destino \u00e0 sua filial pelo m\u00e9todo <strong style="color:#1a1a2e;">' + freteLabel + '</strong>. ' +
+      'Abaixo voc\u00ea encontra as informa\u00e7\u00f5es sobre os produtos enviados' + (rastreio ? ', o c\u00f3digo de rastreio' : '') + ' e as instru\u00e7\u00f5es de recebimento.</p>' +
     '</td></tr>' +
     blocoRastreio +
     tabelaItens +
     blocoAceite +
     '<tr><td style="background:#f8fafc;padding:16px 32px;border-top:1px solid #e2e8f0;">' +
-      '<p style="margin:0 0 4px 0;font-size:12px;font-weight:600;color:#64748b;text-align:center;">&#9888; Esta é uma mensagem automática \u2014 por favor, não responda este e-mail.</p>' +
+      '<p style="margin:0 0 4px 0;font-size:12px;font-weight:600;color:#64748b;text-align:center;">&#9888; Esta \u00e9 uma mensagem autom\u00e1tica \u2014 por favor, n\u00e3o responda este e-mail.</p>' +
       '<p style="margin:0;font-size:11px;color:#94a3b8;text-align:center;">Em caso de duvidas, entre em contato diretamente com a equipe responsavel.</p>' +
     '</td></tr>' +
     '</table></td></tr></table></body></html>';
@@ -385,9 +387,8 @@ function montarEmailRelatorio(carga, freteLabel, dataFormatada, resultados, cdOr
     '<tr><td style="background:linear-gradient(135deg,#0f172a 0%,#1e293b 100%);padding:20px 24px;">' +
       '<table width="100%" cellpadding="0" cellspacing="0"><tr>' +
         '<td>' +
-          // FIX v2.5: logo no relatório usava MailApp sem inlineImages → agora passa logo_relatorio via GmailApp igual ao e-mail de filial
           '<img src="cid:logo_magalu" alt="Magalu" width="240" height="auto" style="display:block;margin:0 0 12px 0;border:0;filter:brightness(0) invert(1);">' +
-          '<p style="margin:0 0 4px 0;font-size:10px;text-transform:uppercase;letter-spacing:2.5px;color:#64748b;font-weight:600;">&#128202; Relatório de Envio</p>' +
+          '<p style="margin:0 0 4px 0;font-size:10px;text-transform:uppercase;letter-spacing:2.5px;color:#64748b;font-weight:600;">Relatorio de Envio</p>' +
           '<h1 style="margin:0;color:#ffffff;font-size:20px;font-weight:700;">Carga #' + carga + '</h1>' +
           '<p style="margin:4px 0 0 0;font-size:13px;color:#94a3b8;">' + freteLabel + ' &nbsp;&middot;&nbsp; <span style="color:#64748b;">' + (cdOrigem || 'N/A') + '</span></p>' +
         '</td>' +
@@ -416,8 +417,8 @@ function montarEmailRelatorio(carga, freteLabel, dataFormatada, resultados, cdOr
       '</table>' +
     '</td></tr>' +
     '<tr><td style="background:#f8fafc;padding:14px 24px;border-top:1px solid #e2e8f0;">' +
-      '<p style="margin:0 0 3px 0;font-size:11px;color:#64748b;text-align:center;font-weight:600;">Relat\u00f3rio gerado automaticamente em ' + Utilities.formatDate(new Date(), "America/Sao_Paulo", "dd/MM/yyyy 'às' HH:mm") + '</p>' +
-      '<p style="margin:0;font-size:11px;color:#94a3b8;text-align:center;">Magazine Luiza \u2014 Gest\u00e3o de Ativos &nbsp;|&nbsp; <span style="color:#cbd5e1;">Uso interno</span></p>' +
+      '<p style="margin:0 0 3px 0;font-size:11px;color:#64748b;text-align:center;font-weight:600;">Relatorio gerado automaticamente em ' + Utilities.formatDate(new Date(), "America/Sao_Paulo", "dd/MM/yyyy 'as' HH:mm") + '</p>' +
+      '<p style="margin:0;font-size:11px;color:#94a3b8;text-align:center;">Magazine Luiza \u2014 Gestao de Ativos &nbsp;|&nbsp; <span style="color:#cbd5e1;">Uso interno</span></p>' +
     '</td></tr>' +
     '</table></td></tr></table></body></html>';
 }
@@ -466,7 +467,7 @@ function enviarEmailsParaFiliais(dados) {
     // mas a causa raiz era o emoji literal no string. Usando HTML entity-safe unicode escape.
     var assunto = (MODO_TESTE ? "[TESTE] " : "") + "Nova carga a caminho da sua filial";
 
-    var html = montarEmailFilial(filialPadded, carga, freteLabel, dataFormatada, rastreio, itens, scriptUrl);
+    var html = montarEmailFilial(filialPadded, carga, freteLabel, dataFormatada, rastreio, itens, scriptUrl, cdOrigem);
 
     var emailsEnviados = [];
     var emailsFalha = [];
@@ -590,22 +591,15 @@ function doGet(e) {
   }
 
   if (acao === 'enviarEmails') {
-    // Converte parâmetros GET para o formato esperado
     var dados = {
       filiais: (p.filiais || '').split(',').map(function(f){ return f.trim(); }).filter(function(f){ return f; }),
       carga: p.carga || '',
       freightType: p.freightType || 'DEDICATED',
       departureDate: p.departureDate || '',
-      rastreios: {},
-      itensPorFilial: {},
+      rastreios: p.rastreios ? JSON.parse(p.rastreios) : {},
+      itensPorFilial: p.itensPorFilial ? JSON.parse(p.itensPorFilial) : {},
       cd: p.cd || 'N/A'
     };
-    // Tenta parsear itensPorFilial se vier como JSON
-    if (p.itensPorFilial) {
-      try {
-        dados.itensPorFilial = JSON.parse(p.itensPorFilial);
-      } catch(_) {}
-    }
     return enviarEmailsParaFiliais(dados);
   }
 
