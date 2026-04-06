@@ -3523,7 +3523,12 @@ async function novaCarga(la){
   const freteLabel=ft==='CORREIOS'?'Correios':ft==='ABA'?'ABA':'Dedicado';
   const c=await modal({tipo:'info',icone:ICONS.send,titulo:'Confirmar Envio',mensagem:`Carga: #${S_exp.cargaId}\nTipo: ${freteLabel}\nSaída: ${dd.replace('T',' ')}\nAtivos: ${la.length}`,btns:[{t:'Cancelar',v:'n'},{t:'Enviar',v:'s',cls:'p'}]});
   if(c!=='s'){logExp('Envio cancelado.','warn');return;}
-  await A_exp.enviarCarga(S_exp.cargaId,ft,dd);S_exp.cargaOk=true;logExp(`✓ Carga #${S_exp.cargaId} enviada!`,'ok');
+  
+  // Mascara 'ABA' como 'DEDICATED' para a API não quebrar com erro 500
+  const backendFreight = ft === 'ABA' ? 'DEDICATED' : ft;
+  await A_exp.enviarCarga(S_exp.cargaId, backendFreight, dd); 
+  
+  S_exp.cargaOk=true;logExp(`✓ Carga #${S_exp.cargaId} enviada!`,'ok');
 }
 
 // Funções removidas: stepConferencia, stepNFe, emitirEtiquetas
